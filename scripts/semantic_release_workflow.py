@@ -135,11 +135,13 @@ class PackageVersionManager:
             # Parse commit type
             """
             Regex can detect commits of the type
-            <type>: <description>
-            <type>(<optional scope>): <description>
-            <type>[optional scope]: <description>
+            <type>[!]: <description>
+            <type>(<optional scope>)[!]: <description>
+            <type>[optional scope][!]: <description>
             """
-            match = re.match(r"^(\w+)(?:\(|\[)?[^\)\]]*(?:\)|\])?:", message)
+            match = re.match(
+                r"^(\w+)(?:\s*(?:\([^)]*\)|\[[^\]]*\]))?\s*(!)?\s*:", message
+            )
             if not match:
                 # If the commit message does not match the conventional commit format
                 # and is not empty, treat it as a "chore:" and return "patch".
@@ -148,6 +150,8 @@ class PackageVersionManager:
                 return None
 
             commit_type = match.group(1)
+            if match.group(2) == "!":
+                return "major"
 
             # Mapping of commit types to version bump
             type_bump_map = {
