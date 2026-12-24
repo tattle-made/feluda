@@ -12,4 +12,5 @@ find_text_in_newspaper.ipynb
 plot_cluster_images.ipynb
 plot_cluster_videos.ipynb
 plot_tsne_videos.ipynb
+video_similarity_clustering.ipynb
 ```
