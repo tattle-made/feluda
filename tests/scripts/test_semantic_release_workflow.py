@@ -194,6 +194,27 @@ class TestPackageVersionManager(unittest.TestCase):
         self.assertEqual(
             manager._parse_conventional_commit("feat: new feature"), "minor"
         )
+        self.assertEqual(
+            manager._parse_conventional_commit("feat(scope): add feature"), "minor"
+        )
+        self.assertEqual(
+            manager._parse_conventional_commit("FEAT: add feature"), "minor"
+        )
+        self.assertEqual(
+            manager._parse_conventional_commit("feat: add feature"), "minor"
+        )
+
+        # Test breaking change bang syntax
+        self.assertEqual(
+            manager._parse_conventional_commit("feat!: breaking feature"), "major"
+        )
+        self.assertEqual(
+            manager._parse_conventional_commit("feat(scope)!: breaking feature"),
+            "major",
+        )
+        self.assertEqual(
+            manager._parse_conventional_commit("fix!: breaking bug"), "major"
+        )
 
         # Test patch bump detection
         self.assertEqual(manager._parse_conventional_commit("fix: bug fix"), "patch")
