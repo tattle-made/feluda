@@ -142,6 +142,17 @@ class VidVecRep(Operator):
         inputs = {k: v.to(self.device) for k, v in inputs.items()}  # move to device
         with torch.no_grad():
             features = self.model.get_image_features(**inputs)
+            if not isinstance(features, torch.Tensor):
+                # transformers >= 5.x returns BaseModelOutputWithPooling with
+                # projected embeddings in .pooler_output instead of a raw Tensor.
+                pooler_output = getattr(features, "pooler_output", None)
+                if isinstance(pooler_output, torch.Tensor):
+                    return pooler_output
+                raise TypeError(
+                    "Unexpected output from CLIPModel.get_image_features: "
+                    "expected torch.Tensor or object with Tensor pooler_output, "
+                    f"got {type(features).__name__}"
+                )
             return features
 
     def gendata(self) -> Generator[dict, None, None]:
